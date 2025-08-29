@@ -1,0 +1,92 @@
+local player = game.Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoid = character:WaitForChild("Humanoid")
+local hrp = character:WaitForChild("HumanoidRootPart")
+local playerGui = player:WaitForChild("PlayerGui")
+local Workspace = game:GetService("Workspace")
+
+-- GUI
+local screenGui = Instance.new("ScreenGui", playerGui)
+screenGui.Name = "OmidTestHub"
+local mainFrame = Instance.new("Frame", screenGui)
+mainFrame.Size = UDim2.new(0,300,0,350)
+mainFrame.Position = UDim2.new(0.5,-150,0.5,-175)
+mainFrame.BackgroundColor3 = Color3.fromRGB(40,40,40)
+mainFrame.Active = true
+mainFrame.Draggable = true
+
+local function createButton(name,posY,color)
+    local btn = Instance.new("TextButton", mainFrame)
+    btn.Size = UDim2.new(0.8,0,0,40)
+    btn.Position = UDim2.new(0.1,0,posY,0)
+    btn.BackgroundColor3 = color
+    btn.TextColor3 = Color3.fromRGB(255,255,255)
+    btn.Text = name
+    btn.Font = Enum.Font.SourceSansBold
+    btn.TextSize = 18
+    return btn
+end
+
+-- Buttons
+local teleportBtn = createButton("Teleport to Red Line",0.05,Color3.fromRGB(255,150,0))
+local taseBtn = createButton("Self-Tase → Ragdoll",0.2,Color3.fromRGB(100,100,255))
+local holdBtn = createButton("Hold Quantum Cloned",0.35,Color3.fromRGB(150,255,150))
+local godBtn = createButton("Toggle Godmode",0.5,Color3.fromRGB(255,100,100))
+local destroyBtn = createButton("Destroy GUI",0.65,Color3.fromRGB(255,50,50))
+
+-- Godmode toggle
+local godmode = false
+godBtn.MouseButton1Click:Connect(function()
+    godmode = not godmode
+    if godmode then
+        humanoid.MaxHealth = math.huge
+        humanoid.Health = math.huge
+    else
+        humanoid.MaxHealth = 100
+        humanoid.Health = 100
+    end
+end)
+
+-- Teleport to Red Line
+teleportBtn.MouseButton1Click:Connect(function()
+    local redLine = Workspace:FindFirstChild("RedLine")
+    if redLine then
+        hrp.CFrame = CFrame.new(redLine.Position + Vector3.new(0,2,0))
+        if godmode then humanoid.Health = humanoid.MaxHealth end
+    else
+        warn("RedLine not found!")
+    end
+end)
+
+-- Self-Tase / ragdoll
+taseBtn.MouseButton1Click:Connect(function()
+    humanoid.PlatformStand = true
+    local taser = character:FindFirstChild("Taser") or player.Backpack:FindFirstChild("Taser")
+    if taser and taser:FindFirstChild("Fire") then
+        taser.Fire:FireServer(hrp.Position)
+    else
+        hrp.Velocity = Vector3.new(0,150,0)
+    end
+    task.wait(0.3)
+    humanoid.PlatformStand = false
+end)
+
+-- Hold Quantum Cloned
+holdBtn.MouseButton1Click:Connect(function()
+    local tool = player.Backpack:FindFirstChild("Quantum Cloned") or character:FindFirstChild("Quantum Cloned")
+    if tool and tool:FindFirstChild("Handle") then
+        local hand = character:FindFirstChild("RightHand") or character:FindFirstChild("LeftHand")
+        local weld = Instance.new("WeldConstraint")
+        weld.Part0 = hand
+        weld.Part1 = tool.Handle
+        weld.Parent = hand
+        tool.Parent = character
+    else
+        warn("Quantum Cloned not found or missing Handle")
+    end
+end)
+
+-- Destroy GUI
+destroyBtn.MouseButton1Click:Connect(function()
+    screenGui:Destroy()
+end)
